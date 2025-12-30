@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Electric Load Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 215, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 191, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        h1 {
+            color: #FFD700;
+            text-align: center;
+            font-size: 2.8em;
+            margin-bottom: 40px;
+            text-shadow: 
+                0 0 10px rgba(255, 215, 0, 0.8),
+                0 0 20px rgba(255, 215, 0, 0.6),
+                0 0 30px rgba(255, 215, 0, 0.4);
+            animation: electricGlow 2s infinite alternate;
+            position: relative;
+            z-index: 1;
+        }
+        
+        @keyframes electricGlow {
+            0% { 
+                text-shadow: 
+                    0 0 10px rgba(255, 215, 0, 0.8),
+                    0 0 20px rgba(255, 215, 0, 0.6),
+                    0 0 30px rgba(255, 215, 0, 0.4);
+            }
+            100% { 
+                text-shadow: 
+                    0 0 20px rgba(255, 215, 0, 1),
+                    0 0 30px rgba(255, 215, 0, 0.8),
+                    0 0 40px rgba(255, 215, 0, 0.6),
+                    0 0 50px rgba(255, 165, 0, 0.4);
+            }
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 
+                0 0 40px rgba(0, 191, 255, 0.3),
+                0 0 80px rgba(255, 215, 0, 0.2),
+                inset 0 0 20px rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(0, 191, 255, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+        
+        h2 {
+            color: #0f2027;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #FFD700;
+            padding-bottom: 12px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 22px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #0f2027;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        label::before {
+            content: '⚡ ';
+            color: #FFD700;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #2c5364;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #00BFFF;
+            box-shadow: 
+                0 0 15px rgba(0, 191, 255, 0.5),
+                inset 0 0 5px rgba(0, 191, 255, 0.1);
+            background: white;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 16px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn-add {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            box-shadow: 
+                0 5px 15px rgba(17, 153, 142, 0.4),
+                0 0 20px rgba(56, 239, 125, 0.2);
+        }
+        
+        .btn-add:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 10px 25px rgba(17, 153, 142, 0.5),
+                0 0 30px rgba(56, 239, 125, 0.4);
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            box-shadow: 
+                0 5px 15px rgba(240, 147, 251, 0.4),
+                0 0 20px rgba(245, 87, 108, 0.2);
+        }
+        
+        .btn-calculate:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 10px 25px rgba(240, 147, 251, 0.5),
+                0 0 30px rgba(245, 87, 108, 0.4);
+        }
+        
+        #result {
+            margin-top: 35px;
+            padding: 35px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+            box-shadow: 
+                0 10px 40px rgba(102, 126, 234, 0.4),
+                0 0 60px rgba(118, 75, 162, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+        
+        .total {
+            font-size: 3em;
+            font-weight: bold;
+            color: #FFD700;
+            text-align: center;
+            margin: 25px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            text-shadow: 
+                0 0 10px rgba(255, 215, 0, 0.8),
+                0 0 20px rgba(255, 215, 0, 0.6),
+                0 2px 5px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s infinite;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        
+        h3 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 1.6em;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        h3::before {
+            content: '📋 ';
+        }
+        
+        .appliance-item {
+            padding: 18px;
+            margin: 12px 0;
+            background: rgba(255, 255, 255, 0.95);
+            border-left: 6px solid #FFD700;
+            border-radius: 10px;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.2),
+                inset 0 0 10px rgba(255, 215, 0, 0.1);
+            transition: all 0.3s;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .appliance-info {
+            flex: 1;
+        }
+        
+        .appliance-item::before {
+            content: '⚡';
+            position: absolute;
+            left: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5em;
+            opacity: 0;
+            transition: all 0.3s;
+        }
+        
+        .appliance-item:hover {
+            transform: translateX(10px);
+            box-shadow: 
+                0 6px 20px rgba(0, 0, 0, 0.3),
+                0 0 20px rgba(255, 215, 0, 0.3);
+            border-left-color: #00BFFF;
+        }
+        
+        .appliance-item:hover::before {
+            left: 10px;
+            opacity: 1;
+        }
+        
+        .appliance-item strong {
+            color: #667eea;
+            font-size: 1.3em;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, #ff4757 0%, #ff6348 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 3px 10px rgba(255, 71, 87, 0.3);
+        }
+        
+        .btn-delete:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 71, 87, 0.5);
+            background: linear-gradient(135deg, #ff3838 0%, #ff5630 100%);
+        }
+        
+        .no-data {
+            text-align: center;
+            color: white;
+            font-size: 1.3em;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Mobile responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .container {
+                padding: 25px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .total {
+                font-size: 2em;
+            }
+            
+            .appliance-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .btn-delete {
+                margin-top: 10px;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>⚡ Electric Appliance Load Calculator</h1>
+    
+    <div class="container">
+        <h2>Add Appliance Details</h2>
+        
+        <!-- Form -->
+        <div class="form-group">
+            <label>Appliance Name:</label>
+            <input type="text" id="name" placeholder="Example: LED Bulb, Fan, AC">
+        </div>
+        
+        <div class="form-group">
+            <label>Power (Watt):</label>
+            <input type="number" id="watt" placeholder="Example: 10, 75, 1500">
+        </div>
+        
+        <div class="form-group">
+            <label>Quantity:</label>
+            <input type="number" id="quantity" placeholder="Example: 1, 2, 5">
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-add" onclick="addAppliance()">➕ Add Appliance</button>
+            <button class="btn-calculate" onclick="getTotalLoad()">🔍 Calculate Total Load</button>
+        </div>
+    </div>
+    
+    <!-- Result display area -->
+    <div id="result"></div>
+
+    <script>
+        // Appliance add karne ka function
+        function addAppliance() {
+            const name = document.getElementById('name').value;
+            const watt = document.getElementById('watt').value;
+            const quantity = document.getElementById('quantity').value;
+            
+            if (!name || !watt || !quantity) {
+                alert('⚠️ Sab fields bharo please!');
+                return;
+            }
+            
+            const data = {
+                name: name,
+                watt: parseInt(watt),
+                quantity: parseInt(quantity)
+            };
+            
+            fetch('/add-appliance', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('✅ ' + (data.message || 'Appliance add ho gaya!'));
+                document.getElementById('name').value = '';
+                document.getElementById('watt').value = '';
+                document.getElementById('quantity').value = '';
+                
+                // Auto-refresh load after adding
+                getTotalLoad();
+            })
+            .catch(error => {
+                alert('❌ Error: ' + error);
+            });
+        }
+        
+        // Total load calculate karne ka function
+        function getTotalLoad() {
+            fetch('/total-load')
+            .then(response => response.json())
+            .then(data => {
+                const resultDiv = document.getElementById('result');
+                resultDiv.style.display = 'block';
+                
+                let html = '<div class="total">⚡ ' + data.total_load + ' Watts</div>';
+                html += '<h3>Appliance Details:</h3>';
+                
+                if (data.appliances.length === 0) {
+                    html += '<p class="no-data">Abhi tak koi appliance add nahi kiya! 😊</p>';
+                } else {
+                    data.appliances.forEach(appliance => {
+                        html += `<div class="appliance-item">
+                            <div class="appliance-info">
+                                <strong>${appliance.name}</strong><br>
+                                ${appliance.watt}W × ${appliance.quantity} = <strong>${appliance.load}W</strong>
+                            </div>
+                            <button class="btn-delete" onclick="deleteAppliance(${appliance.id})">🗑️ Delete</button>
+                        </div>`;
+                    });
+                }
+                
+                resultDiv.innerHTML = html;
+            })
+            .catch(error => {
+                alert('❌ Error: ' + error);
+            });
+        }
+        
+        // Delete appliance function (NEW!)
+        function deleteAppliance(id) {
+            if (!confirm('⚠️ Kya aap sure hain? Ye appliance delete ho jayega!')) {
+                return;
+            }
+            
+            fetch(`/delete-appliance/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('✅ ' + (data.message || 'Appliance delete ho gaya!'));
+                // Refresh the load calculation
+                getTotalLoad();
+            })
+            .catch(error => {
+                alert('❌ Error: ' + error);
+            });
+        }
+    </script>
+</body>
+</html>
